@@ -527,8 +527,8 @@ mod_version:
     .asciz  "1.37 VA2CST"             @ 11 chars max to fit the screen
 mod_list:
     .ascii  "Hardware:             "
-    .ascii  "Mods: Beep Font Logo  "
-    .asciz  "      Wake"
+    .ascii  "Mods v0.0: Beep Wake  "       @ build.py writes the real text
+    .asciz  "      Font Logo    "
     .balign 4
 patch_end:
 @ --- VA2CST end: new code ---

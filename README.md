@@ -38,7 +38,7 @@ Stay next to the station the first time you use it, and check that the temperatu
 - **Screen wake-up:** when *Screen Rest* has turned the screen off, any button or the knob turns it back on for 30 seconds. The first press changes nothing else, and the heater stays off. The stock firmware stays dark until you lift the iron, although the buttons still act on the menus.
 - **Readable font:** sans-serif text and new °C and °F symbols.
 - **Your own boot logo** (optional).
-- **Info screen:** shows `1.37 VA2CST` and the installed mods.
+- **Info screen:** shows `1.37 VA2CST`, the version of the mods and the installed mods.
 
 The mods do not change the temperature control.
 
