@@ -7,7 +7,7 @@ Unofficial mods for the AiXun T3A soldering station, firmware 1.37. The station 
 *Screens rendered by running the modified firmware in a simulator.*
 
 ![My T3A running the mods](docs/20261228_054832.jpg)
-![My T3A running the mods](docs/20261228_054832.jpg)
+![My T3A running the mods](docs/20261228_054743.jpg)
 
 ## Compatibility
 
