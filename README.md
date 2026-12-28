@@ -158,7 +158,7 @@ This repository contains no AiXun firmware and no AiXun logo. Please do not add 
 - [c0d3z3r0](https://github.com/c0d3z3r0) (Michael Niewöhner) for [aixun_t3a_rev](https://github.com/c0d3z3r0/aixun_t3a_rev), the reverse engineering that made this possible, and for [aixun_t3x_updater](https://github.com/c0d3z3r0/aixun_t3x_updater), on which `tools/t3xupdate_win.py` is based.
 - [aixun-updates](https://aixun-updates.github.io/) for the firmware list.
 - [DejaVu fonts](https://dejavu-fonts.github.io/) for the glyphs.
-- Mods by VA2CST, developed with the help of Claude (Anthropic).
+- Mods by VA2CST (Claude Perreault), developed with the help of Claude (Anthropic).
 
 ## License
 
