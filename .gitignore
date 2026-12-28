@@ -1,0 +1,4 @@
+# Never publish AiXun firmware or logos
+*.bin
+*_logo_preview.png
+__pycache__/
