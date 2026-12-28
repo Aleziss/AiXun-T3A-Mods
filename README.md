@@ -36,7 +36,7 @@ Stay next to the station the first time you use it, and check that the temperatu
 - **Buzzer menu:** `OFF`, `ON`, `TMP` or `DEF` in *Set > Buzzer*. `ON` and `TMP` play a preview.
 - **No lost knob steps:** the stock firmware skips steps when you turn the knob fast: several steps can change the temperature by only 5 °C. Every step now counts, in the temperature setting and in the menus.
 - **Screen wake-up:** when *Screen Rest* has turned the screen off, any button or the knob turns it back on for 30 seconds. The first press changes nothing else, and the heater stays off. The stock firmware stays dark until you lift the iron, although the buttons still act on the menus.
-- **Real temperature:** the stock main screen shows the set temperature as soon as the tip is within 10 °C of it, and is 10 °C off the rest of the time. It now shows the measured temperature with light smoothing, never more than 3 °C behind, so you can see the tip cool down on a big ground plane. Within 1.5 °C of the set temperature, it shows the set temperature. The graph screen still shows the raw value.
+- **Real temperature:** while the tip heats up or cools down, the stock main screen is 10 °C ahead of it. With a setting of 350 °C, it already shows 350 when the tip is at 340. It now shows the measured temperature with light smoothing, never more than 3 °C behind, so you can see the tip cool down on a big ground plane. Within 1.5 °C of the set temperature, it shows the set temperature. The graph screen still shows the raw value.
 - **Readable font:** sans-serif text and new °C and °F symbols.
 - **Your own boot logo** (optional).
 - **Info screen:** shows `1.37 VA2CST`, the version of the mods and the installed mods.
