@@ -17,7 +17,7 @@ import tempfile
 from PIL import Image, ImageDraw, ImageFont
 
 BASE = 0x08010000          # load address of the main firmware
-CODE_START = 0x08039C00    # new code, in unused flash
+CODE_START = 0x08039B00    # new code, in unused flash
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 # (table address, width, height, font file, size, baseline)
@@ -91,11 +91,16 @@ def assemble():
     mod_list = int(re.search(r"^(\w+) \w mod_list$", nm, re.M)[1], 16)
     hooks = []
     text = open(source).read()
-    for m in re.finditer(r"\.org (0x080[0-9a-f]{5}) - 0x08010000[^\n]*\n((?:    [a-z][^\n]*\n)+)", text):
-        size = sum(2 if line.split()[0] in ("nop", "movs") else 4 for line in m[2].splitlines())
+    for m in re.finditer(r"\.org (0x080[0-9a-f]{5}) - 0x08010000[^\n]*\n((?:    (?!\.org)[a-z.][^\n]*\n)+)", text):
+        size = sum(2 if line.split()[0] in ("nop", "movs", "b.n") else 4 for line in m[2].splitlines())
         address = int(m[1], 16)
         if address < CODE_START:
             hooks.append((address, code[address - BASE:address - BASE + size]))
+    # A hook that is not recognised must stop the build, not disappear
+    wanted = [int(a, 16) for a in re.findall(r"^    \.org (0x080[0-9a-f]{5})", text, re.M)]
+    missing = set(a for a in wanted if a < CODE_START) - set(a for a, _ in hooks)
+    if missing:
+        sys.exit(f"Hooks not found: {', '.join(map(hex, sorted(missing)))}")
     return hooks, code[CODE_START - BASE:], mod_list
 
 

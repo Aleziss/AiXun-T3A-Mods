@@ -23,6 +23,7 @@
     .equ PREVIEW_MS,    400           @ pause before the menu preview
     .equ TICK_MS,       20            @ key and knob tick
     .equ TICK_GAP_MS,   10            @ shortest silence between two ticks
+    .equ SHOW_LAG_C,    3             @ most the display may lag, in C
     .equ TICK_QUEUE,    2             @ most ticks waiting during a fast turn
     .equ TEMP_MS,       60            @ temperature beep: on, off, on
 
@@ -35,7 +36,7 @@
 
     @ Patch variables, above the stock stack top (unused RAM)
     .equ VARS,          0x20005000
-    .equ MAGIC,         0x54334145
+    .equ MAGIC,         0x54334146
     .equ V_MAGIC,       0
     .equ V_COUNT,       4
     .equ V_DONE,        8
@@ -55,6 +56,8 @@
     .equ V_WAKE,        12            @ time of the last knob/button event
     .equ V_KNOB,        32            @ knob steps already seen
     .equ V_TOLD,        40            @ iron state + 1 announced on the graph
+    .equ V_AVG,         44            @ average tip temperature, 16.16
+    .equ V_SHOWN,       48            @ temperature on the main screen
     .equ V_TICKS,       36            @ ticks waiting to be played
     .equ V_LAST_SET,    20            @ last set temperature seen, 0 = just lifted
     .equ V_COOLING,     24            @ 1 = waiting for the tip to cool down
@@ -77,6 +80,10 @@
 
     .text
 @ --- VA2CST begin: hook ---
+    .org 0x08012496 - 0x08010000      @ displayed temperature: always take the
+    b.n     . + 0x86                  @ path that returns a value unchanged...
+    .org 0x08012530 - 0x08010000
+    .word   VARS + V_SHOWN            @ ...and make it the smoothed one
     .org 0x08012f96 - 0x08010000      @ knob event: one step at a time, stock
     adds.w  r1, r1, #1                @ code drops all steps but one
     .org 0x08012fae - 0x08010000
@@ -141,7 +148,7 @@
     @  2    TMP    no                    yes
     @  3    DEF    yes, stock 150 ms     no (same as the stock firmware)
     @ Any other value works like ON.
-    .org 0x08039c00 - 0x08010000
+    .org 0x08039b00 - 0x08010000
 
     @ Beep patterns: pairs of (duration in ms, 1 = on / 0 = off), end = 0
 tick:
@@ -375,8 +382,45 @@ beep_reached:
     str     r0, [r4, #V_TICKS]
     str     r0, [r4, #V_KNOB]
     str     r0, [r4, #V_TOLD]
+    str     r0, [r4, #V_AVG]
+    str     r0, [r4, #V_SHOWN]
     b       rearm
 1:
+    @ Displayed temperature: average over about half a second, but never
+    @ more than SHOW_LAG_C away from the measured one, so that a real
+    @ change is visible at once. The regulation does not use it.
+    ldr     r0, =TIP_TEMP
+    ldrh    r0, [r0]
+    lsls    r0, r0, #16
+    ldr     r1, [r4, #V_AVG]
+    subs    r2, r0, r1
+    add     r1, r1, r2, asr #9        @ every 1 ms: time constant 512 ms
+    subs    r2, r0, r1
+    cmp     r2, #(SHOW_LAG_C << 16)
+    it      gt
+    subgt   r1, r0, #(SHOW_LAG_C << 16)
+    cmn     r2, #(SHOW_LAG_C << 16)
+    it      lt
+    addlt   r1, r0, #(SHOW_LAG_C << 16)
+    str     r1, [r4, #V_AVG]
+
+    @ Within 1.5 C of the target, show the target. Elsewhere, change the
+    @ number only when the average is 0.75 C away from it.
+    ldr     r0, =TARGET_TEMP
+    ldrh    r0, [r0]
+    sub     r2, r1, r0, lsl #16
+    add     r2, r2, #0x18000
+    cmp     r2, #0x30000
+    bls     3f
+    ldr     r0, [r4, #V_SHOWN]
+    sub     r2, r1, r0, lsl #16
+    add     r2, r2, #0xc000
+    cmp     r2, #0x18000
+    bls     3f
+    add     r0, r1, #0x8000
+    lsrs    r0, r0, #16
+3:  str     r0, [r4, #V_SHOWN]
+
     @ One tick per knob step. The main loop is too slow for this: it
     @ sees a single event when several steps come during a redraw.
     ldr     r0, =KNOB_CW
@@ -528,7 +572,7 @@ mod_version:
 mod_list:
     .ascii  "Hardware:             "
     .ascii  "Mods v0.0: Beep Wake  "       @ build.py writes the real text
-    .asciz  "      Font Logo    "
+    .asciz  "      Temp Font Logo   "
     .balign 4
 patch_end:
 @ --- VA2CST end: new code ---

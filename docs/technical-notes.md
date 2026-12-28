@@ -8,6 +8,8 @@ The MCU is a GD32F303RCT6. The main firmware is loaded at `0x08010000`. The upda
 
 | Address | Stock code | Now |
 |---|---|---|
+| `0x08012496` | displayed temperature, moved up to 10 °C towards the target | always the value at the pointer below |
+| `0x08012530` | pointer to the measured temperature | pointer to the smoothed one |
 | `0x08012f96`, `0x08012fae` | copy the step counter | add 1 to the steps handled |
 | `0x0801871e`, `0x08018740` | set temperature + or - 5 | `knob_up`, `knob_down` |
 | `0x08013436` | `bl do_beep`, every 1 ms (SysTick) | `beep_reached` |
@@ -21,7 +23,7 @@ The MCU is a GD32F303RCT6. The main firmware is loaded at `0x08010000`. The upda
 | `0x0801a1de` | beep at power-up | beep type 4 instead of 1 |
 | `0x0801a1fa` | main loop, after the buttons are read | `rest_wake` |
 
-The new code starts at `0x08039c00`, in the 0xFF padding at the end of the image. The file size does not change.
+The new code starts at `0x08039b00`, in the 0xFF padding at the end of the image. The file size does not change.
 
 ## Stock variables
 
@@ -47,6 +49,7 @@ The new code starts at `0x08039c00`, in the 0xFF padding at the end of the image
 - **Buzzer setting:** the stock code only tests this byte for zero, so the values 2 (`TMP`) and 3 (`DEF`) are saved and restored by the stock code and shown as `ON` by the stock firmware.
 - **Beep patterns:** a pattern is a list of (duration in ms, on or off) pairs that ends with a zero. The stock code uses type 1 for almost everything. It now plays a tick, except for the iron state and the power-up beep, which keep the 150 ms beep.
 - **Beeps are never cut short:** the stock `set_beep_type` drops the current beep when the buzzer is OFF, which could leave the output on. `beep_gate` refuses the new beep instead.
+- **Displayed temperature:** the stock function at `0x0801247c` returns the target when the tip is within 10 °C of it, else the measured value moved 10 °C towards the target. The branch at `0x08012496` is now unconditional, and the pointer at `0x08012530` leads to a smoothed value: a 512 ms average, kept within 3 °C of the measured one, that snaps to the target within 1.5 °C. The regulation, the beep and the graph screen do not use it.
 - **Lost knob steps:** the stock main loop only checks whether a step counter changed, not by how much, so all the steps made during one pass count as one. It now handles one step per pass, and the set temperature takes all the waiting steps in one redraw. Steps made to wake the screen are dropped.
 - **Iron state beeps:** the main and graph screens each remember the last iron state they saw, and beep when it differs. In the stock firmware, opening one of them after a change asks for a second beep, which the 150 ms key beep hides. With short ticks it would be heard, so types 6 and 7 play the 150 ms beep only once per change.
 - **Knob ticks:** the stock main loop asks for one beep per pass, so steps made during a screen redraw are silent. The ticks now follow the step counters every 1 ms, with at most two waiting.

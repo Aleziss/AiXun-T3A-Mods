@@ -20,7 +20,7 @@ BASE = 0x08010000              # load address of the main firmware
 LOGO_ADDRESS = 0x08032B70      # boot logo pixels, RGB565
 LOGO_SIZE = (200, 63)
 LOGO_BACKGROUND = 0x0085       # boot screen background, RGB565
-MODS_VERSION = "1.1"           # shown in the Info screen, change it with every release
+MODS_VERSION = "1.2"           # shown in the Info screen, change it with every release
 LINE = 22                      # characters per line in the Info screen
 
 
@@ -101,7 +101,7 @@ def info_text(mods):
         current += " " + mod
     lines = (lines + [current, ""])[:2]
     text = "Hardware:".ljust(LINE) + lines[0].ljust(LINE) + lines[1]
-    return text.rstrip().encode("ascii").ljust(3 * LINE + 1, b"\0")[:64]
+    return text.rstrip().encode("ascii").ljust(3 * LINE + 1, b"\0")[:68]
 
 
 def main():
@@ -126,7 +126,7 @@ def main():
         sys.exit("The output file must not replace the official firmware.")
 
     image = bytearray(stock)
-    mods = ["Beep", "Wake"]
+    mods = ["Beep", "Wake", "Temp"]
     blocks = [(a, base64.b64decode(d)) for a, d in CODE_BLOCKS]
     if not args.stock_font:
         blocks += [(a, base64.b64decode(d)) for a, d in FONT_BLOCKS]

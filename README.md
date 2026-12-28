@@ -36,6 +36,7 @@ Stay next to the station the first time you use it, and check that the temperatu
 - **Buzzer menu:** `OFF`, `ON`, `TMP` or `DEF` in *Set > Buzzer*. `ON` and `TMP` play a preview.
 - **No lost knob steps:** the stock firmware skips steps when you turn the knob fast: several steps can change the temperature by only 5 °C. Every step now counts, in the temperature setting and in the menus.
 - **Screen wake-up:** when *Screen Rest* has turned the screen off, any button or the knob turns it back on for 30 seconds. The first press changes nothing else, and the heater stays off. The stock firmware stays dark until you lift the iron, although the buttons still act on the menus.
+- **Real temperature:** the stock main screen shows the set temperature as soon as the tip is within 10 °C of it, and is 10 °C off the rest of the time. It now shows the measured temperature with light smoothing, never more than 3 °C behind, so you can see the tip cool down on a big ground plane. Within 1.5 °C of the set temperature, it shows the set temperature. The graph screen still shows the raw value.
 - **Readable font:** sans-serif text and new °C and °F symbols.
 - **Your own boot logo** (optional).
 - **Info screen:** shows `1.37 VA2CST`, the version of the mods and the installed mods.
@@ -148,7 +149,7 @@ The Buzzer setting is stored in the same place as before. The stock firmware sho
 
 ## How it works
 
-`build.py` adds less than 1000 bytes of code to unused space in the firmware, and changes seventeen places in the stock code to use it. Addresses and design notes are in [docs/technical-notes.md](docs/technical-notes.md). The source is in [src/t3a_patch.S](src/t3a_patch.S).
+`build.py` adds about 1000 bytes of code to unused space in the firmware, and changes nineteen places in the stock code to use it. Addresses and design notes are in [docs/technical-notes.md](docs/technical-notes.md). The source is in [src/t3a_patch.S](src/t3a_patch.S).
 
 This repository contains no AiXun firmware and no AiXun logo. Please do not add any in issues or pull requests.
 
